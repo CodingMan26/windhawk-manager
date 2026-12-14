@@ -1,0 +1,19 @@
+{
+    "name": "windhawk-manager",
+    "version": "0.1.10",
+    "main": "main.cjs",
+    "scripts": {
+        "start": "electron .",
+        "postinstall": "node setup.cjs",
+        "prepare:package": "node setup.cjs"
+    },
+    "dependencies": {
+        "vue": "^3.5.0",
+        "bootstrap": "^5.3.0",
+        "bootstrap-vue-next": "^0.40.0",
+        "yaml": "^2.8.0"
+    },
+    "devDependencies": {
+        "electron": "^39.0.0"
+    }
+}

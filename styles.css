@@ -1,0 +1,23 @@
+/* Interface preferences */
+:root {
+    --interface-size: 13px;
+    font-size: var(--interface-size);
+    --bs-font-sans-serif: "Rubik430", "Segoe UI", sans-serif;
+    --bs-body-font-family: var(--bs-font-sans-serif);
+    --bs-body-font-weight: 400;
+}
+body, body * {
+    font-family: var(--bs-body-font-family) !important;
+    font-weight: 400 !important;
+}
+body { font-size: 1rem; }
+header { background: #368fd1; color: white; min-height: 44px; }
+#app { height: 100vh; display: flex; flex-direction: column; }
+.layout { flex: 1; min-height: 0; }
+aside { width: 280px; flex-shrink: 0; background: #f5f6f7; overflow: auto; }
+main { overflow: auto; flex: 1; min-width: 0; }
+.selected { background: #d7eafa !important; }
+.setting { border-bottom: 1px solid #eee; padding: 8px 0; }
+.form-control, .form-select, .btn { font-size: 1rem; }
+h4 { font-size: 1.35rem; }
+.font-size-control { width: 6rem; }

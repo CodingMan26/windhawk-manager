@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {buildSettings, serialize, arrayEdit} from './array-settings.mjs';
+const schema = [{icons: [{path: '', $name: 'Application'}, {size: 24}]}];
+const values = Object.fromEntries(['slack.exe','UniGetUI.exe','zoom.exe'].map((v,i)=>[`icons[${i}].path`,{type:'REG_SZ',value:v}]));
+let model = buildSettings(schema, values);
+assert.deepEqual(model.rows.filter(r=>r.name.endsWith('.path')).map(r=>r.value), ['slack.exe','UniGetUI.exe','zoom.exe']);
+let edit = arrayEdit(serialize(model.rows),'icons',[0,1,2],'add');
+model = buildSettings(schema,edit.values,new Map([['icons',edit.count]]));
+assert.equal(model.rows.find(r=>r.name==='icons[3].path').value,'');
+edit = arrayEdit(serialize(model.rows),'icons',[0,1,2,3],'remove',1);
+model = buildSettings(schema,edit.values);
+assert.equal(model.rows.find(r=>r.name==='icons[1].path').value,'zoom.exe');
+assert(!model.rows.some(r=>r.name.startsWith('icons[3]')));
+edit = arrayEdit(serialize(model.rows),'icons',[0,1,2],'duplicate',0);
+model = buildSettings(schema,edit.values);
+assert.equal(model.rows.find(r=>r.name==='icons[1].path').value,'slack.exe');
+assert.equal(model.rows.find(r=>r.name==='icons[2].path').value,'zoom.exe');
+console.log('Array tests passed');
+
+// Windhawk's nested-list object-array syntax.
+const wrapped = [{icons: [[{path: '', $name: 'Application'}, {normalIcon: ''}, {size: 24}]]}];
+model = buildSettings(wrapped, values);
+assert.deepEqual(model.rows.filter(r => r.name.endsWith('.path')).map(r => r.value), ['slack.exe', 'UniGetUI.exe', 'zoom.exe']);
+assert.equal(model.rows.length, 9);
+assert(!model.rows.some(r => r.raw || typeof r.value === 'object'));
+edit = arrayEdit(serialize(model.rows), 'icons', [0, 1, 2], 'add');
+model = buildSettings(wrapped, edit.values, new Map([['icons', edit.count]]));
+assert.equal(model.rows.find(r => r.name === 'icons[3].path').value, '');
+assert.equal(model.rows.find(r => r.name === 'icons[3].size').value, 24);
+edit = arrayEdit(serialize(model.rows), 'icons', [0, 1, 2, 3], 'remove', 1);
+model = buildSettings(wrapped, edit.values);
+assert.equal(model.rows.find(r => r.name === 'icons[1].path').value, 'zoom.exe');
+assert.throws(() => serialize([{name: 'icons[0]', type: 'REG_SZ', value: [{}]}]));
+console.log('Wrapped object array tests passed');
